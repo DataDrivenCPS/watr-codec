@@ -16,3 +16,7 @@ Pipfile
 Pipfile.lock
 .vscode
 .DS_Store
+.venv/
+.ontoenv/
+/uv.lock
+/.flex-run/

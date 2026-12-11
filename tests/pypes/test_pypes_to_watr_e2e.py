@@ -1,4 +1,4 @@
-"""End-to-end tests for watr_codec.pypes_to_watr.PyPES2WaTr.
+"""End-to-end tests for watr_codec.pypes.to_watr.PyPES2WaTr.
 
 These run the full PyPES -> WaTr pipeline against the checked-in
 desalination.json facility (parsed the same way a real user would, via
@@ -8,6 +8,7 @@ coverage lives in test_pypes_to_watr_unit.py.
 """
 
 import os
+from importlib.resources import files
 import shutil
 import warnings
 
@@ -17,10 +18,10 @@ from rdflib import Graph, Namespace
 from rdflib.compare import graph_diff, to_isomorphic
 from rdflib.namespace import RDF
 
-from watr_codec.pypes_to_watr import NotImplementedWarning, PyPES2WaTr
+from watr_codec.pypes.to_watr import NotImplementedWarning, PyPES2WaTr
 
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
-DESAL_JSON_PATH = os.path.join(CURRENT_DIR, "..", "watr_codec", "data", "desalination.json")
+DESAL_JSON_PATH = str(files("watr_codec.pypes.data").joinpath("desalination.json"))
 # The reviewed translation of desalination.json. After an intended change to
 # the output, regenerate it with `UPDATE_EXPECTED_TTL=1 pytest`, then review
 # its diff before committing.
@@ -121,7 +122,7 @@ def converter(desal_network):
 
     Returns
     -------
-    watr_codec.pypes_to_watr.PyPES2WaTr
+    watr_codec.pypes.to_watr.PyPES2WaTr
         A converter ready to translate `desal_network`, using the local
         prefix `"dsl"`.
     """

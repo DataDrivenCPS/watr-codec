@@ -1,0 +1,193 @@
+@prefix : <urn:example:pump-tank-battery#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix quantitykind: <http://qudt.org/vocab/quantitykind/> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix s223: <http://data.ashrae.org/standard223#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+@prefix watr: <https://watermetadata.org/ontology/watr#> .
+
+<urn:example:pump-tank-battery> a owl:Ontology ;
+    rdfs:label "Pump, storage tank, and battery load shifting" ;
+    owl:imports <https://watermetadata.org/ontology/watr>,
+        <http://data.ashrae.org/standard223/1.0/model/all> .
+
+:facility a s223:System ;
+    rdfs:label "Water supply and electrical storage facility" ;
+    rdfs:comment "The pump fills the tank, which supplies the facility draw. The pump load and battery charging and discharging are accounted for at the same site electrical boundary." ;
+    s223:hasMember :pump, :tank, :battery ;
+    s223:hasBoundaryConnectionPoint :pump-suction, :tank-delivery, :battery-grid ;
+    s223:hasProperty :water-demand, :grid-power .
+
+# Water enters at the pump suction and leaves at the tank delivery port.
+:pump a watr:Pump ;
+    rdfs:label "Water supply pump" ;
+    s223:hasConnectionPoint :pump-suction, :pump-discharge ;
+    s223:hasProperty :pump-max-flow, :pump-energy-intensity, :pump-power .
+
+:pump-suction a s223:InletConnectionPoint ;
+    rdfs:label "Pump suction" ;
+    s223:hasMedium s223:Fluid-Water ;
+    s223:isConnectionPointOf :pump ;
+    s223:hasProperty :pump-flow .
+
+:pump-discharge a s223:OutletConnectionPoint ;
+    rdfs:label "Pump discharge" ;
+    s223:hasMedium s223:Fluid-Water ;
+    s223:isConnectionPointOf :pump .
+
+:tank a watr:Tank ;
+    rdfs:label "Water storage tank" ;
+    s223:hasConnectionPoint :tank-fill, :tank-delivery ;
+    s223:hasProperty :tank-capacity, :stored-water-volume .
+
+:tank-fill a s223:InletConnectionPoint ;
+    rdfs:label "Tank fill port" ;
+    s223:hasMedium s223:Fluid-Water ;
+    s223:isConnectionPointOf :tank .
+
+:tank-delivery a s223:OutletConnectionPoint ;
+    rdfs:label "Tank delivery port" ;
+    s223:hasMedium s223:Fluid-Water ;
+    s223:isConnectionPointOf :tank .
+
+:fill-pipe a s223:Pipe ;
+    rdfs:label "Pump discharge to tank fill" ;
+    s223:hasMedium s223:Fluid-Water ;
+    s223:cnx :pump-discharge, :tank-fill .
+
+:pump-max-flow a s223:QuantifiableProperty ;
+    rdfs:label "Maximum pumping flow" ;
+    s223:hasAspect s223:Aspect-Maximum ;
+    s223:hasValue 300.0 ;
+    qudt:hasQuantityKind quantitykind:VolumeFlowRate ;
+    qudt:hasUnit unit:M3-PER-HR .
+
+:pump-energy-intensity a s223:QuantifiableProperty ;
+    rdfs:label "Electrical energy per volume pumped" ;
+    s223:hasAspect s223:Aspect-Nominal ;
+    s223:hasValue 500.0 ;
+    qudt:hasQuantityKind quantitykind:EnergyDensity ;
+    qudt:hasUnit unit:W-HR-PER-M3 .
+
+:tank-capacity a s223:QuantifiableProperty ;
+    rdfs:label "Maximum tank storage volume" ;
+    s223:hasAspect s223:Aspect-Maximum ;
+    s223:hasValue 1000.0 ;
+    qudt:hasQuantityKind quantitykind:Volume ;
+    qudt:hasUnit unit:M3 .
+
+:water-demand a s223:QuantifiableProperty ;
+    rdfs:label "Constant water delivery demand" ;
+    s223:hasAspect s223:Aspect-Setpoint ;
+    s223:hasValue 100.0 ;
+    qudt:hasQuantityKind quantitykind:VolumeFlowRate ;
+    qudt:hasUnit unit:M3-PER-HR .
+
+:pump-flow a s223:QuantifiableObservableProperty ;
+    rdfs:label "Pump inlet flow" ;
+    qudt:hasQuantityKind quantitykind:VolumeFlowRate ;
+    qudt:hasUnit unit:M3-PER-HR .
+
+:pump-power a s223:QuantifiableObservableProperty ;
+    rdfs:label "Pump electrical power" ;
+    qudt:hasQuantityKind quantitykind:ElectricPower ;
+    qudt:hasUnit unit:KiloW .
+
+:stored-water-volume a s223:QuantifiableObservableProperty ;
+    rdfs:label "Stored water volume" ;
+    qudt:hasQuantityKind quantitykind:Volume ;
+    qudt:hasUnit unit:M3 .
+
+# The battery exchanges electricity through a single bidirectional port.
+:battery a watr:Battery ;
+    rdfs:label "Behind-the-meter battery" ;
+    s223:hasConnectionPoint :battery-grid ;
+    s223:hasProperty :battery-energy-rating, :max-charge-power, :max-discharge-power,
+        :charge-efficiency, :discharge-efficiency, :min-soc, :max-soc, :state-of-charge .
+
+:battery-grid a s223:BidirectionalConnectionPoint ;
+    rdfs:label "Battery electrical connection" ;
+    s223:hasMedium s223:Constituent-Electricity ;
+    s223:isConnectionPointOf :battery ;
+    s223:hasProperty :charge-power, :discharge-power .
+
+# Both directions share one port, so aspects distinguish their ratings and observations.
+:charging a s223:EnumerationKind-Aspect ;
+    rdfs:label "Charging direction" ;
+    rdfs:comment "Electricity flows into storage." .
+
+:discharging a s223:EnumerationKind-Aspect ;
+    rdfs:label "Discharging direction" ;
+    rdfs:comment "Electricity flows out of storage." .
+
+:battery-energy-rating a s223:QuantifiableProperty ;
+    rdfs:label "Rated stored energy" ;
+    s223:hasAspect s223:Aspect-Rated ;
+    s223:hasValue 2000.0 ;
+    qudt:hasQuantityKind quantitykind:Energy ;
+    qudt:hasUnit unit:KiloW-HR .
+
+:max-charge-power a s223:QuantifiableProperty ;
+    rdfs:label "Maximum charging power" ;
+    s223:hasAspect s223:Aspect-Maximum, :charging ;
+    s223:hasValue 500.0 ;
+    qudt:hasQuantityKind quantitykind:ElectricPower ;
+    qudt:hasUnit unit:KiloW .
+
+:max-discharge-power a s223:QuantifiableProperty ;
+    rdfs:label "Maximum discharging power" ;
+    s223:hasAspect s223:Aspect-Maximum, :discharging ;
+    s223:hasValue 500.0 ;
+    qudt:hasQuantityKind quantitykind:ElectricPower ;
+    qudt:hasUnit unit:KiloW .
+
+:charge-efficiency a s223:QuantifiableProperty ;
+    rdfs:label "Charging efficiency" ;
+    s223:hasAspect s223:Aspect-Nominal, :charging ;
+    s223:hasValue 95.0 ;
+    qudt:hasQuantityKind quantitykind:Efficiency ;
+    qudt:hasUnit unit:PERCENT .
+
+:discharge-efficiency a s223:QuantifiableProperty ;
+    rdfs:label "Discharging efficiency" ;
+    s223:hasAspect s223:Aspect-Nominal, :discharging ;
+    s223:hasValue 95.0 ;
+    qudt:hasQuantityKind quantitykind:Efficiency ;
+    qudt:hasUnit unit:PERCENT .
+
+:min-soc a s223:QuantifiableProperty ;
+    rdfs:label "Minimum operating state of charge" ;
+    s223:hasAspect s223:Aspect-Minimum ;
+    s223:hasValue 10.0 ;
+    qudt:hasQuantityKind quantitykind:StateOfCharge ;
+    qudt:hasUnit unit:PERCENT .
+
+:max-soc a s223:QuantifiableProperty ;
+    rdfs:label "Maximum operating state of charge" ;
+    s223:hasAspect s223:Aspect-Maximum ;
+    s223:hasValue 90.0 ;
+    qudt:hasQuantityKind quantitykind:StateOfCharge ;
+    qudt:hasUnit unit:PERCENT .
+
+:state-of-charge a s223:QuantifiableObservableProperty ;
+    rdfs:label "Battery state of charge" ;
+    qudt:hasQuantityKind quantitykind:StateOfCharge ;
+    qudt:hasUnit unit:PERCENT .
+
+:charge-power a s223:QuantifiableObservableProperty ;
+    rdfs:label "Battery charging power" ;
+    s223:hasAspect :charging ;
+    qudt:hasQuantityKind quantitykind:ElectricPower ;
+    qudt:hasUnit unit:KiloW .
+
+:discharge-power a s223:QuantifiableObservableProperty ;
+    rdfs:label "Battery discharging power" ;
+    s223:hasAspect :discharging ;
+    qudt:hasQuantityKind quantitykind:ElectricPower ;
+    qudt:hasUnit unit:KiloW .
+
+:grid-power a s223:QuantifiableObservableProperty ;
+    rdfs:label "Net site electrical demand" ;
+    qudt:hasQuantityKind quantitykind:ElectricPower ;
+    qudt:hasUnit unit:KiloW .

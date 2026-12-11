@@ -1,4 +1,4 @@
-"""Unit tests for watr_codec.pypes_to_watr.PyPES2WaTr.
+"""Unit tests for watr_codec.pypes.to_watr.PyPES2WaTr.
 
 These tests exercise the individual translation helpers in isolation using
 small, real pype_schema objects rather than a full facility, so that each
@@ -26,7 +26,7 @@ from pype_schema.tag import Tag, TagType
 from pype_schema.units import u
 from pype_schema.utils import ContentsType, DigesterType, PumpType, parse_quantity, parse_units
 
-from watr_codec.pypes_to_watr import MAPPING_PATH, NotImplementedWarning, PyPES2WaTr, UnitConversionWarning
+from watr_codec.pypes.to_watr import MAPPING_PATH, NotImplementedWarning, PyPES2WaTr, UnitConversionWarning
 
 LOCAL = Namespace("urn:ex/")
 S223 = Namespace("http://data.ashrae.org/standard223#")
@@ -67,7 +67,7 @@ def converter():
 
     Returns
     -------
-    watr_codec.pypes_to_watr.PyPES2WaTr
+    watr_codec.pypes.to_watr.PyPES2WaTr
         A converter wrapping an empty `Network` named `"World"`, using the
         local prefix `"test"`.
     """

@@ -1,0 +1,4 @@
+ASHRAE Standard 223 ontology, revision 6fdc11c60b930ccb042d775b66a9115547fd22a7
+Copyright 2026 ASHRAE
+Source: http://data.ashrae.org/standard223/1.0/model/all
+Licensed under the Apache License, Version 2.0. See 223-LICENSE.txt.

@@ -1,5 +1,6 @@
 [build-system]
 requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
 
 [project]
 name = "watr_codec"
@@ -16,7 +17,19 @@ dependencies = [
 [project.optional-dependencies]
 # install with `pip install -e ".[test]"`
 test = ["pytest>=8.0"]
+flex = [
+    "flex-pse[testing] @ git+https://github.com/flex-pse/flex-pse.git@b6b2811880c556df07ed8bf23fd0c60577f75c32",
+    "ontoenv>=0.6.3,<0.7",
+    "pyshifty[rdflib]>=0.7,<0.8",
+]
+
+[project.scripts]
+flex-shacl = "watr_codec.flex_shacl.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["watr_codec", "watr_codec.*"]
 
 [tool.setuptools.package-data]
 # include the mapping and example files when the package is installed
 "watr_codec.data" = ["*.json", "*.ttl"]
+"watr_codec.flex_shacl" = ["data/*.ttl", "data/*.txt"]

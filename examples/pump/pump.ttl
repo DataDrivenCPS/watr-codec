@@ -1,0 +1,42 @@
+@prefix ex:   <https://example.org/plant#> .
+@prefix flex: <https://flex-pse.org/ns#> .
+@prefix qudt: <http://qudt.org/schema/qudt/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix unit: <http://qudt.org/vocab/unit/> .
+
+ex:aq_props a flex:PropertyPackage, flex:SimpleAqueousFlow ;
+    flex:has_pressure true ;
+    rdfs:label "Aqueous property package" .
+
+# This pump supplies energy intensity as 1,800,000 J/m³ and efficiency as 75%.
+ex:pump_good a flex:Pump ;
+    rdfs:label "Constant-intensity pump" ;
+    flex:dynamic false ;
+    flex:has_holdup false ;
+    flex:allow_pass_through true ;
+    flex:property_package ex:aq_props ;
+    flex:power_relation "constant_intensity" ;
+    flex:energy_intensity [
+        a qudt:QuantityValue ;
+        qudt:numericValue 1800000.0 ;
+        qudt:unit unit:J-PER-M3 ;
+    ] ;
+    flex:efficiency [
+        a qudt:QuantityValue ;
+        qudt:numericValue 75.0 ;
+        qudt:unit unit:PERCENT ;
+    ] .
+
+# This pump is missing its efficiency and property package.
+ex:pump_incomplete a flex:Pump ;
+    rdfs:label "Hydraulic pump" ;
+    rdfs:comment "Hydraulic mode requires a property package with pressure states." ;
+    flex:dynamic false ;
+    flex:has_holdup false ;
+    flex:allow_pass_through true ;
+    flex:power_relation "hydraulic" ;
+    flex:energy_intensity [
+        a qudt:QuantityValue ;
+        qudt:numericValue 500.0 ;
+        qudt:unit unit:W-HR-PER-M3 ;
+    ] .

@@ -16,8 +16,8 @@ from .validation import validate
 from .workspace import Workspace, default_profile, write_output
 
 PROFILES = {"flex": "FlexPSE shapes", "watr": "WaTr 0.3.rc2 + ASHRAE 223"}
-PUMP_EXAMPLE = Path("examples/pump/pump.ttl")
-WATR_EXAMPLE = Path("examples/pump-tank-battery/plant.ttl")
+PUMP_EXAMPLE = Path("examples/flexpse/pump/pump.ttl")
+WATR_EXAMPLE = Path("examples/flexpse/pump-tank-battery/plant.ttl")
 
 
 def _model_shapes(args, workspace, data):

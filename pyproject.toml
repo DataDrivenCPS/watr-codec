@@ -24,12 +24,12 @@ flex = [
 ]
 
 [project.scripts]
-flex-shacl = "watr_codec.flex_shacl.cli:main"
+flex-shacl = "watr_codec.flexpse.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["watr_codec", "watr_codec.*"]
 
 [tool.setuptools.package-data]
 # include the mapping and example files when the package is installed
-"watr_codec.data" = ["*.json", "*.ttl"]
-"watr_codec.flex_shacl" = ["data/*.ttl", "data/*.txt"]
+"watr_codec.pypes.data" = ["*.json", "*.ttl"]
+"watr_codec.flexpse" = ["data/*.ttl", "data/*.txt"]

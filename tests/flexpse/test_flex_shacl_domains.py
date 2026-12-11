@@ -7,7 +7,7 @@ pytest.importorskip("shifty")
 from flexops.unit_models import BatteryModel, Pump
 from pyomo.common.config import ConfigDict, ConfigValue
 
-from watr_codec.flex_shacl import extract_config_spec
+from watr_codec.flexpse import extract_config_spec
 
 
 def test_infers_pump_constraints_from_config():

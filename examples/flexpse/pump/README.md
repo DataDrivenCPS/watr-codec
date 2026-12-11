@@ -5,8 +5,8 @@ property package. Repair fills in its default efficiency. Choose **1** to link
 the existing package.
 
 ```sh
-uv run --extra flex flex-shacl validate examples/pump/pump.ttl
-uv run --extra flex flex-shacl repair examples/pump/pump.ttl --output .flex-run/pump_repaired.ttl
+uv run --extra flex flex-shacl validate examples/flexpse/pump/pump.ttl
+uv run --extra flex flex-shacl repair examples/flexpse/pump/pump.ttl --output .flex-run/pump_repaired.ttl
 uv run --extra flex flex-shacl validate .flex-run/pump_repaired.ttl
 uv run --extra flex flex-shacl build .flex-run/pump_repaired.ttl
 ```

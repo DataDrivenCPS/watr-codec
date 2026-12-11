@@ -19,5 +19,5 @@ Pipfile.lock
 .venv/
 .ontoenv/
 /uv.lock
-/examples/pump-tank-battery/plant_annotated.ttl
+/examples/flexpse/pump-tank-battery/plant_annotated.ttl
 /.flex-run/

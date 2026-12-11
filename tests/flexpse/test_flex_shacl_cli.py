@@ -8,19 +8,19 @@ pytest.importorskip("flexops")
 pytest.importorskip("ontoenv")
 pytest.importorskip("shifty")
 
-from watr_codec.flex_shacl import FLEX
-from watr_codec.flex_shacl.builder import build_model_from_rdf
-from watr_codec.flex_shacl.cli import main
-from watr_codec.flex_shacl.qudt import QUDT, UNIT
-from watr_codec.flex_shacl.topology import S223, connections223
-from watr_codec.flex_shacl.workspace import Workspace
+from watr_codec.flexpse import FLEX
+from watr_codec.flexpse.builder import build_model_from_rdf
+from watr_codec.flexpse.cli import main
+from watr_codec.flexpse.qudt import QUDT, UNIT
+from watr_codec.flexpse.topology import S223, connections223
+from watr_codec.flexpse.workspace import Workspace
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 EX = Namespace("https://example.org/plant#")
-FLEX_DATA = ROOT / "watr_codec/flex_shacl/data"
+FLEX_DATA = ROOT / "watr_codec/flexpse/data"
 SHAPES = FLEX_DATA / "flex_shapes.ttl"
-PUMP_EXAMPLE = ROOT / "examples/pump/pump.ttl"
-A2O_EXAMPLE = ROOT / "tests/fixtures/a2o-train.ttl"
+PUMP_EXAMPLE = ROOT / "examples/flexpse/pump/pump.ttl"
+A2O_EXAMPLE = Path(__file__).with_name("fixtures") / "a2o-train.ttl"
 
 
 def test_validate_and_repair_use_the_same_model_annotations(tmp_path, capsys):

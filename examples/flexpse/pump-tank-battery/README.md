@@ -6,7 +6,7 @@ a storage tank, with a battery at the grid connection. Run from the repository r
 1. Validate the equipment graph.
 
    ```sh
-   uv run --extra flex flex-shacl validate examples/pump-tank-battery/plant.ttl
+   uv run --extra flex flex-shacl validate examples/flexpse/pump-tank-battery/plant.ttl
    ```
 
 2. Run [annotate.py](annotate.py). Its SPARQL table adds `flex:model` selections
@@ -14,8 +14,8 @@ a storage tank, with a battery at the grid connection. Run from the repository r
    FlexPSE inputs.
 
    ```sh
-   uv run --extra flex python examples/pump-tank-battery/annotate.py
-   uv run --extra flex flex-shacl validate examples/pump-tank-battery/plant_annotated.ttl
+   uv run --extra flex python examples/flexpse/pump-tank-battery/annotate.py
+   uv run --extra flex flex-shacl validate examples/flexpse/pump-tank-battery/plant_annotated.ttl
    ```
 
 3. Repair the annotated graph. Enter `2000` kWh for battery capacity, choose the
@@ -24,7 +24,7 @@ a storage tank, with a battery at the grid connection. Run from the repository r
    warnings describe observation points without sensors.
 
    ```sh
-   uv run --extra flex flex-shacl repair examples/pump-tank-battery/plant_annotated.ttl --output .flex-run/plant_repaired.ttl
+   uv run --extra flex flex-shacl repair examples/flexpse/pump-tank-battery/plant_annotated.ttl --output .flex-run/plant_repaired.ttl
    ```
 
 4. Generate editable Python from the repaired graph and inferred connections.

@@ -2,6 +2,7 @@
 
 from argparse import SUPPRESS, ArgumentParser
 from pathlib import Path
+from shlex import quote
 
 from flexcore.exceptions import FlexConfigError
 from rdflib.exceptions import UniquenessError
@@ -15,9 +16,8 @@ from .scaffold import scaffold_model
 from .validation import validate
 from .workspace import Workspace, default_profile, write_output
 
+COMMAND = "flex-shacl"
 PROFILES = {"flex": "FlexPSE shapes", "watr": "WaTr 0.3.rc2 + ASHRAE 223"}
-PUMP_EXAMPLE = Path("examples/flexpse/pump/pump.ttl")
-WATR_EXAMPLE = Path("examples/flexpse/pump-tank-battery/plant.ttl")
 
 
 def _model_shapes(args, workspace, data):
@@ -34,9 +34,7 @@ def _model_shapes(args, workspace, data):
 
 
 def _validate(args, workspace):
-    example = WATR_EXAMPLE if args.profile == "watr" else PUMP_EXAMPLE
-    path = args.data or workspace.root / example
-    data = load_model(path, args.annotations)
+    data = load_model(args.data, args.annotations)
     shapes, label = _model_shapes(args, workspace, data)
 
     # The same selections drive validation and building. A WaTr-only dataset can
@@ -48,7 +46,7 @@ def _validate(args, workspace):
     report = validate(
         data,
         shapes,
-        name=path.name,
+        name=args.data.name,
         shape_name=label,
         verbose=args.verbose,
         flex_components=len(selected),
@@ -176,7 +174,7 @@ def _repair(args, workspace):
             print(diagnostic)
         accepted = _review_fields(review, interactive=args.output is not None, verbose=args.verbose)
         if args.output is None:
-            print("Use flex-shacl validate --verbose for constraint details.")
+            print(f"Use {COMMAND} validate --verbose with the same inputs for constraint details.")
             if review.fields:
                 print("Add --output FILE to choose repairs or enter values.")
             return 0
@@ -188,7 +186,8 @@ def _repair(args, workspace):
     write_output(output, repaired.serialize(format="turtle"))
     print(f"Wrote repaired Turtle to {output}.")
     if args.choose is None and review.remaining:
-        print("Some SHACL findings remain. Run flex-shacl validate --verbose on the output.")
+        print("Some SHACL findings remain.")
+        print(f"Run {COMMAND} validate --verbose {quote(str(output))} to review them.")
     return 0
 
 
@@ -230,18 +229,19 @@ def _shapes(args, workspace):
 
 def main(argv=None):
     parser = ArgumentParser(
+        prog=COMMAND,
         description="Validate Turtle data, review repairs, and build FlexPSE models.",
-        epilog="New here? See the FlexPSE walkthrough in README.md.",
+        epilog="See examples/flexpse/ in the repository for walkthroughs.",
     )
     parser.add_argument(
         "--workspace",
         type=Path,
         default=Path.cwd(),
-        help="project directory for default inputs and the OntoEnv cache",
+        help="project directory for shape overrides and the OntoEnv cache",
     )
     commands = parser.add_subparsers(dest="command")
     validate_cmd = commands.add_parser("validate", help="report SHACL findings for a Turtle file")
-    validate_cmd.add_argument("data", nargs="?", type=Path, help="Turtle data file")
+    validate_cmd.add_argument("data", type=Path, help="Turtle data file")
     validate_cmd.add_argument("--output", type=Path, help="also save the report as text")
     validate_cmd.set_defaults(run=_validate)
 

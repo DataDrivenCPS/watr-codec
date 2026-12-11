@@ -1,4 +1,4 @@
-"""Build a FlexPSE plant from Turtle with `uv run flex-shacl build model.ttl`.
+"""Build a FlexPSE plant from Turtle with `flex-shacl build model.ttl`.
 
 Select a unit with `a flex:Pump`, `flex:model flex:Pump`, or
 `flex:model flex:PumpShape`. Supply its inputs using the `flex:` properties

@@ -23,6 +23,13 @@ PUMP_EXAMPLE = ROOT / "examples/flexpse/pump/pump.ttl"
 A2O_EXAMPLE = Path(__file__).with_name("fixtures") / "a2o-train.ttl"
 
 
+def test_validate_requires_an_explicit_input(capsys):
+    with pytest.raises(SystemExit) as error:
+        main(["validate"])
+    assert error.value.code == 2
+    assert "the following arguments are required: data" in capsys.readouterr().err
+
+
 def test_validate_and_repair_use_the_same_model_annotations(tmp_path, capsys):
     graph = Graph().parse(PUMP_EXAMPLE)
     graph.remove((EX.pump_incomplete, RDF.type, FLEX.Pump))

@@ -370,7 +370,8 @@ class ModelRegistry:
             else:
                 vals = [v.to_python() for v in binding.values]
                 if f.expects_pyomo_unit and f.pyomo_unit is not None:
-                    vals = [value * f.pyomo_unit for value in vals]
+                    # RDF decimals must combine with Pyomo's floating-point unit values.
+                    vals = [float(value) * f.pyomo_unit for value in vals]
                 kwargs[f.name] = vals if f.is_list else vals[0]
 
         return kwargs

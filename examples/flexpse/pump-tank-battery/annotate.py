@@ -3,7 +3,7 @@
 # dependencies = ["rdflib>=7.6.0"]
 # ///
 
-"""Add FlexPSE model selections to a Turtle equipment graph."""
+"""Add FlexPSE model selections and battery inputs to the example graph."""
 
 from argparse import ArgumentParser
 from pathlib import Path
@@ -30,6 +30,55 @@ WHERE {
     }
     ?equipment a ?equipmentType .
     FILTER NOT EXISTS { ?equipment flex:model ?existingShape . }
+}
+""")
+
+# Copy the battery ratings from the named properties in plant.ttl. FlexPSE
+# expects numeric kWh and kW inputs, and QUDT quantity values for ratios.
+battery_prefixes = """
+PREFIX plant: <urn:example:pump-tank-battery#>
+PREFIX flex: <https://flex-pse.org/ns#>
+PREFIX s223: <http://data.ashrae.org/standard223#>
+PREFIX qudt: <http://qudt.org/schema/qudt/>
+PREFIX unit: <http://qudt.org/vocab/unit/>
+"""
+
+model.update(battery_prefixes + """
+INSERT { ?battery ?field ?value . }
+WHERE {
+    VALUES (?property ?field ?unit) {
+        (plant:battery-energy-rating flex:energy_capacity     unit:KiloW-HR)
+        (plant:max-charge-power      flex:power_charge_max    unit:KiloW)
+        (plant:max-discharge-power   flex:power_discharge_max unit:KiloW)
+    }
+    ?battery flex:model flex:BatteryModelShape ;
+        s223:hasProperty ?property .
+    ?property s223:hasValue ?value ;
+        qudt:hasUnit ?unit .
+    FILTER NOT EXISTS { ?battery ?field ?existingValue . }
+}
+""")
+
+model.update(battery_prefixes + """
+INSERT {
+    ?battery ?field [
+        a qudt:QuantityValue ;
+        qudt:numericValue ?value ;
+        qudt:unit ?unit
+    ] .
+}
+WHERE {
+    VALUES (?property ?field) {
+        (plant:charge-efficiency    flex:eta_charge)
+        (plant:discharge-efficiency flex:eta_discharge)
+        (plant:min-soc              flex:soc_min)
+        (plant:max-soc              flex:soc_max)
+    }
+    ?battery flex:model flex:BatteryModelShape ;
+        s223:hasProperty ?property .
+    ?property s223:hasValue ?value ;
+        qudt:hasUnit ?unit .
+    FILTER NOT EXISTS { ?battery ?field ?existingValue . }
 }
 """)
 

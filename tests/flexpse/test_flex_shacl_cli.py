@@ -1,3 +1,5 @@
+import subprocess
+import sys
 from math import isclose
 from pathlib import Path
 
@@ -28,6 +30,43 @@ def test_validate_requires_an_explicit_input(capsys):
         main(["validate"])
     assert error.value.code == 2
     assert "the following arguments are required: data" in capsys.readouterr().err
+
+
+def test_plant_annotation_copies_battery_ratings_and_preserves_explicit_inputs(tmp_path):
+    example = ROOT / "examples/flexpse/pump-tank-battery"
+    battery = Namespace("urn:example:pump-tank-battery#").battery
+    original = Graph().parse(example / "plant.ttl")
+    original.add((battery, FLEX.eta_charge, EX.explicit_efficiency))
+    original.add((EX.explicit_efficiency, RDF.type, QUDT.QuantityValue))
+    original.add((EX.explicit_efficiency, QUDT.numericValue, Literal(92)))
+    original.add((EX.explicit_efficiency, QUDT.unit, UNIT.PERCENT))
+    source = tmp_path / "plant.ttl"
+    original.serialize(source, format="turtle")
+    output = tmp_path / "plant_annotated.ttl"
+
+    subprocess.run(
+        [sys.executable, example / "annotate.py", source, "--output", output],
+        check=True,
+    )
+
+    annotated = Graph().parse(output)
+    assert set(original) <= set(annotated)
+    assert list(annotated.objects(battery, FLEX.eta_charge)) == [EX.explicit_efficiency]
+    for field, value in (
+        (FLEX.energy_capacity, 2000),
+        (FLEX.power_charge_max, 500),
+        (FLEX.power_discharge_max, 500),
+    ):
+        assert annotated.value(battery, field, any=False).toPython() == value
+    for field, value in (
+        (FLEX.eta_discharge, 95),
+        (FLEX.soc_min, 10),
+        (FLEX.soc_max, 90),
+    ):
+        quantity = annotated.value(battery, field, any=False)
+        assert (quantity, RDF.type, QUDT.QuantityValue) in annotated
+        assert (quantity, QUDT.unit, UNIT.PERCENT) in annotated
+        assert annotated.value(quantity, QUDT.numericValue, any=False).toPython() == value
 
 
 def test_validate_and_repair_use_the_same_model_annotations(tmp_path, capsys):
@@ -122,8 +161,8 @@ def test_build_uses_shape_defaults_and_native_battery_power_fallback(tmp_path):
         "@prefix flex: <https://flex-pse.org/ns#> .\n"
         "@prefix qudt: <http://qudt.org/schema/qudt/> .\n"
         "@prefix unit: <http://qudt.org/vocab/unit/> .\n"
-        f"<{EX.battery}> flex:model flex:BatteryModel ; flex:energy_capacity 2000 ;\n"
-        "  flex:power_charge_max 500 ;\n"
+        f"<{EX.battery}> flex:model flex:BatteryModel ; flex:energy_capacity 2000.0 ;\n"
+        "  flex:power_charge_max 500.0 ;\n"
         "  flex:eta_charge [ a qudt:QuantityValue ; qudt:numericValue 95 ;"
         " qudt:unit unit:PERCENT ] .\n"
     )
